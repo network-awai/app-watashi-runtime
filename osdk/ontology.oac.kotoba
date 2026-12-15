@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for network-awai/app-watashi-runtime
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology network.awai.watashiruntime.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "network-awai/app-watashi-runtime")
+  (:iri-base "https://itonami.cloud/ns/watashi-runtime#")
+
+  (class :watashi-runtime/WatashiHostProcess
+    (:extends [:kotoba/Resource])
+    (:implements [:watashi-runtime/DomainGovernedArtifact])
+    (:primary-key :watashi-runtime/entityId)
+    (:required [:watashi-runtime/entityId :watashi-runtime/processId :watashi-runtime/hostVersion :watashi-runtime/isRunning :watashi-runtime/startedAt :watashi-runtime/platform])
+    (:invariant "A WatashiHostProcess must have at least one EdgeModule deployed before it can accept EdgeConnections.")
+    (:meaning "governor"))
+
+  (class :watashi-runtime/EdgeModule
+    (:extends [:kotoba/Resource])
+    (:implements [:watashi-runtime/DomainGovernedArtifact])
+    (:primary-key :watashi-runtime/entityId)
+    (:required [:watashi-runtime/entityId :watashi-runtime/moduleName :watashi-runtime/kotodamaVersion :watashi-runtime/entryPoint :watashi-runtime/isActive :watashi-runtime/deployedAt])
+    (:invariant "A DeploymentArtifact must be linked to exactly one ReleasePipeline that produced it, ensuring full build provenance.")
+    (:meaning "governor"))
+
+  (class :watashi-runtime/NetworkDiscoveryRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:watashi-runtime/DomainGovernedArtifact])
+    (:primary-key :watashi-runtime/entityId)
+    (:required [:watashi-runtime/entityId :watashi-runtime/peerAddress :watashi-runtime/discoveryProtocol :watashi-runtime/signalStrength :watashi-runtime/discoveredAt :watashi-runtime/isReachable])
+    (:invariant "A NetworkDiscoveryRecord with isReachable=false must not have any active EdgeConnections referencing it.")
+    (:meaning "validator"))
+
+  (class :watashi-runtime/DeploymentArtifact
+    (:extends [:kotoba/Resource])
+    (:implements [:watashi-runtime/DomainGovernedArtifact])
+    (:primary-key :watashi-runtime/entityId)
+    (:required [:watashi-runtime/entityId :watashi-runtime/artifactName :watashi-runtime/artifactType :watashi-runtime/buildCommit :watashi-runtime/builtAt :watashi-runtime/isSigned])
+    (:invariant "An EdgeModule's kotodamaVersion must match the version declared in its source kotodama.jsonld manifest.")
+    (:meaning "validator"))
+
+  (class :watashi-runtime/EdgeConnection
+    (:extends [:kotoba/Resource])
+    (:implements [:watashi-runtime/DomainGovernedArtifact])
+    (:primary-key :watashi-runtime/entityId)
+    (:required [:watashi-runtime/entityId :watashi-runtime/connectionProtocol :watashi-runtime/bytesSent :watashi-runtime/bytesReceived :watashi-runtime/latencyMs :watashi-runtime/openedAt])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "An active network connection between the Watashi host and a deployed edge module or remote peer."))
+
+  (class :watashi-runtime/ReleasePipeline
+    (:extends [:kotoba/Resource])
+    (:implements [:watashi-runtime/DomainGovernedArtifact])
+    (:primary-key :watashi-runtime/entityId)
+    (:required [:watashi-runtime/entityId :watashi-runtime/workflowName :watashi-runtime/runNumber :watashi-runtime/triggerBranch :watashi-runtime/startedAt :watashi-runtime/isSuccessful])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A GitHub Actions release workflow run that produces and publishes deployment artifacts."))
+
+  (relation :watashi-runtime/hostedEdgeModules
+    (:from :watashi-runtime/WatashiHostProcess)
+    (:to :watashi-runtime/EdgeModule)
+    (:foreign-key :watashi-runtime/entityId))
+
+  (relation :watashi-runtime/discoveredPeers
+    (:from :watashi-runtime/WatashiHostProcess)
+    (:to :watashi-runtime/NetworkDiscoveryRecord)
+    (:foreign-key :watashi-runtime/entityId))
+
+  (relation :watashi-runtime/activeConnections
+    (:from :watashi-runtime/EdgeModule)
+    (:to :watashi-runtime/EdgeConnection)
+    (:foreign-key :watashi-runtime/entityId))
+
+  (relation :watashi-runtime/producedArtifacts
+    (:from :watashi-runtime/ReleasePipeline)
+    (:to :watashi-runtime/DeploymentArtifact)
+    (:foreign-key :watashi-runtime/entityId))
+
+  (relation :watashi-runtime/deployedToHost
+    (:from :watashi-runtime/DeploymentArtifact)
+    (:to :watashi-runtime/WatashiHostProcess)
+    (:foreign-key :watashi-runtime/entityId))
+
+  (action :watashi-runtime/start-host-process
+    (:target :watashi-runtime/WatashiHostProcess)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Launches a new Watashi host process instance and records its startup metadata."))
+
+  (action :watashi-runtime/deploy-edge-module
+    (:target :watashi-runtime/EdgeModule)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Deploys a WASM edge module to the Watashi runtime and marks it as active."))
+
+  (action :watashi-runtime/register-discovery-peer
+    (:target :watashi-runtime/NetworkDiscoveryRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Registers a newly discovered network peer with its protocol and signal metadata."))
+
+  (action :watashi-runtime/promote-release-artifact
+    (:target :watashi-runtime/DeploymentArtifact)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Promotes a built artifact to a target environment and updates its signed status."))
+
+  (action :watashi-runtime/close-edge-connection
+    (:target :watashi-runtime/EdgeConnection)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Gracefully terminates an active edge connection and records final metrics."))
+
+)
