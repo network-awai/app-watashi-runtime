@@ -1,0 +1,24 @@
+; Markdown Documentation OaC Manifest for network-awai/app-watashi-runtime
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology network.awai.watashiruntime.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "network-awai/app-watashi-runtime")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 2)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "AGENTS.md")
+    (:md/role :doc)
+    (:md/bytes 4084)
+    (:md/sha256 "eaebe7f250da61c98c152224914eb790e23a8b9432a189791c2fa90078807b86"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "CHANGELOG.md")
+    (:md/role :doc)
+    (:md/bytes 1662)
+    (:md/sha256 "6baff3e5681e77e416218f46bb72d82a1ef224a98b1e978ae84ebb7c094599ed"))
+
+)

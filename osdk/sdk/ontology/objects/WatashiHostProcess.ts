@@ -2,8 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { EdgeModule } from './EdgeModule.js';
-import type { NetworkDiscoveryRecord } from './NetworkDiscoveryRecord.js';
-import type { DeploymentArtifact } from './DeploymentArtifact.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,25 +17,40 @@ import type {
 
 export namespace WatashiHostProcess {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'cpuUsagePercent'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
+    | 'healthy'
     | 'hostVersion'
-    | 'isRunning'
-    | 'platform'
+    | 'memoryResidentKb'
+    | 'ontologyVerificationState'
     | 'processId'
+    | 'repositoryAnchorId'
     | 'startedAt'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly hostProcesses: $SingleLinkAccessor<DeploymentArtifact>;
-    readonly hostProcessesViaDiscoveredPeers: NetworkDiscoveryRecord.ObjectSet;
+    readonly hostProcesses: EdgeModule.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CpuUsagePercent'
+     */
+    readonly cpuUsagePercent: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -71,27 +84,39 @@ export namespace WatashiHostProcess {
     /**
      *   property status: active
      *
+     *   display name: 'Healthy'
+     */
+    readonly healthy: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'HostVersion'
      */
     readonly hostVersion: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsRunning'
+     *   display name: 'MemoryResidentKb'
      */
-    readonly isRunning: $PropType['boolean'] | undefined;
+    readonly memoryResidentKb: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Platform'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly platform: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'ProcessId'
      */
     readonly processId: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -140,7 +165,7 @@ export interface WatashiHostProcess extends $ObjectTypeDefinition {
     strictProps: WatashiHostProcess.StrictProps;
     requiredProps: 'entityId';
     apiName: 'WatashiHostProcess';
-    description: 'A running instance of the native Watashi host binary that orchestrates edge discovery, networking, and UI rendering.';
+    description: 'A running Watashi native host process instance on a target machine.';
     displayName: 'Watashi Host Process';
     icon: {
       type: 'blueprint';
@@ -149,19 +174,30 @@ export interface WatashiHostProcess extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      hostProcesses: $ObjectMetadata.Link<DeploymentArtifact, false>;
-      hostProcessesViaDiscoveredPeers: $ObjectMetadata.Link<NetworkDiscoveryRecord, true>;
+      hostProcesses: $ObjectMetadata.Link<EdgeModule, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CpuUsagePercent'
+       */
+      cpuUsagePercent: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -195,27 +231,39 @@ export interface WatashiHostProcess extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'Healthy'
+       */
+      healthy: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'HostVersion'
        */
       hostVersion: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsRunning'
+       *   display name: 'MemoryResidentKb'
        */
-      isRunning: $PropertyDef<'boolean', 'nullable', 'single'>;
+      memoryResidentKb: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Platform'
+       *   display name: 'OntologyVerificationState'
        */
-      platform: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'ProcessId'
        */
       processId: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

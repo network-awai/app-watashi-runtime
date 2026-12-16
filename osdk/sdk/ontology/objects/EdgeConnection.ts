@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { EdgeModule } from './EdgeModule.js';
+import type { NetworkDiscoveryRecord } from './NetworkDiscoveryRecord.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,42 +17,46 @@ import type {
 
 export namespace EdgeConnection {
   export type PropertyKeys =
-    | 'bytesReceived'
-    | 'bytesSent'
-    | 'connectionProtocol'
+    | 'bandwidthKbps'
+    | 'canonicalTargetId'
+    | 'connectionState'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
+    | 'lastHeartbeat'
     | 'latencyMs'
-    | 'openedAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'tlsVersion'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly connections: $SingleLinkAccessor<EdgeModule>;
+    readonly connections: NetworkDiscoveryRecord.ObjectSet;
+    readonly establishedConnections: $SingleLinkAccessor<NetworkDiscoveryRecord>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'BytesReceived'
+     *   display name: 'BandwidthKbps'
      */
-    readonly bytesReceived: $PropType['integer'] | undefined;
+    readonly bandwidthKbps: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'BytesSent'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly bytesSent: $PropType['integer'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ConnectionProtocol'
+     *   display name: 'ConnectionState'
      */
-    readonly connectionProtocol: $PropType['string'] | undefined;
+    readonly connectionState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -86,15 +90,33 @@ export namespace EdgeConnection {
     /**
      *   property status: active
      *
+     *   display name: 'LastHeartbeat'
+     */
+    readonly lastHeartbeat: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'LatencyMs'
      */
     readonly latencyMs: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'OpenedAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly openedAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TlsVersion'
+     */
+    readonly tlsVersion: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +159,7 @@ export interface EdgeConnection extends $ObjectTypeDefinition {
     strictProps: EdgeConnection.StrictProps;
     requiredProps: 'entityId';
     apiName: 'EdgeConnection';
-    description: 'An active network connection between the Watashi host and a deployed edge module or remote peer.';
+    description: 'A network connection record between a Watashi host and a remote peer node in the mesh.';
     displayName: 'Edge Connection';
     icon: {
       type: 'blueprint';
@@ -146,13 +168,14 @@ export interface EdgeConnection extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      connections: $ObjectMetadata.Link<EdgeModule, false>;
+      connections: $ObjectMetadata.Link<NetworkDiscoveryRecord, true>;
+      establishedConnections: $ObjectMetadata.Link<NetworkDiscoveryRecord, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,21 +184,21 @@ export interface EdgeConnection extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'BytesReceived'
+       *   display name: 'BandwidthKbps'
        */
-      bytesReceived: $PropertyDef<'integer', 'nullable', 'single'>;
+      bandwidthKbps: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'BytesSent'
+       *   display name: 'CanonicalTargetId'
        */
-      bytesSent: $PropertyDef<'integer', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ConnectionProtocol'
+       *   display name: 'ConnectionState'
        */
-      connectionProtocol: $PropertyDef<'string', 'nullable', 'single'>;
+      connectionState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -209,15 +232,33 @@ export interface EdgeConnection extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'LastHeartbeat'
+       */
+      lastHeartbeat: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'LatencyMs'
        */
       latencyMs: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'OpenedAt'
+       *   display name: 'OntologyVerificationState'
        */
-      openedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TlsVersion'
+       */
+      tlsVersion: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

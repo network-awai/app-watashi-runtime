@@ -2,7 +2,9 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { ReleasePipeline } from './ReleasePipeline.js';
-import type { WatashiHostProcess } from './WatashiHostProcess.js';
+import type { EdgeModule } from './EdgeModule.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,49 +20,59 @@ import type {
 
 export namespace DeploymentArtifact {
   export type PropertyKeys =
-    | 'artifactName'
-    | 'artifactType'
-    | 'buildCommit'
-    | 'builtAt'
+    | 'artifactSizeBytes'
+    | 'artifactVersion'
+    | 'buildDigest'
+    | 'buildTimestamp'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isSigned'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly artifacts: $SingleLinkAccessor<ReleasePipeline>;
-    readonly deploymentArtifacts: WatashiHostProcess.ObjectSet;
+    readonly artifacts: EdgeModule.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly promotedArtifacts: $SingleLinkAccessor<ReleasePipeline>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ArtifactName'
+     *   display name: 'ArtifactSizeBytes'
      */
-    readonly artifactName: $PropType['string'] | undefined;
+    readonly artifactSizeBytes: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ArtifactType'
+     *   display name: 'ArtifactVersion'
      */
-    readonly artifactType: $PropType['string'] | undefined;
+    readonly artifactVersion: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'BuildCommit'
+     *   display name: 'BuildDigest'
      */
-    readonly buildCommit: $PropType['string'] | undefined;
+    readonly buildDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'BuiltAt'
+     *   display name: 'BuildTimestamp'
      */
-    readonly builtAt: $PropType['timestamp'] | undefined;
+    readonly buildTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -94,9 +106,15 @@ export namespace DeploymentArtifact {
     /**
      *   property status: active
      *
-     *   display name: 'IsSigned'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isSigned: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +157,7 @@ export interface DeploymentArtifact extends $ObjectTypeDefinition {
     strictProps: DeploymentArtifact.StrictProps;
     requiredProps: 'entityId';
     apiName: 'DeploymentArtifact';
-    description: 'A build artifact produced by the release workflow for distribution to target environments.';
+    description: 'A versioned, signed build artifact eligible for promotion through the release pipeline to edge hosts.';
     displayName: 'Deployment Artifact';
     icon: {
       type: 'blueprint';
@@ -148,14 +166,16 @@ export interface DeploymentArtifact extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      artifacts: $ObjectMetadata.Link<ReleasePipeline, false>;
-      deploymentArtifacts: $ObjectMetadata.Link<WatashiHostProcess, true>;
+      artifacts: $ObjectMetadata.Link<EdgeModule, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      promotedArtifacts: $ObjectMetadata.Link<ReleasePipeline, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -164,27 +184,33 @@ export interface DeploymentArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ArtifactName'
+       *   display name: 'ArtifactSizeBytes'
        */
-      artifactName: $PropertyDef<'string', 'nullable', 'single'>;
+      artifactSizeBytes: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ArtifactType'
+       *   display name: 'ArtifactVersion'
        */
-      artifactType: $PropertyDef<'string', 'nullable', 'single'>;
+      artifactVersion: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'BuildCommit'
+       *   display name: 'BuildDigest'
        */
-      buildCommit: $PropertyDef<'string', 'nullable', 'single'>;
+      buildDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'BuiltAt'
+       *   display name: 'BuildTimestamp'
        */
-      builtAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      buildTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -218,9 +244,15 @@ export interface DeploymentArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsSigned'
+       *   display name: 'OntologyVerificationState'
        */
-      isSigned: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

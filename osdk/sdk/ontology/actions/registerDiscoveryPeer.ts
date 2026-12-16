@@ -11,23 +11,29 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace registerDiscoveryPeer {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
     };
-    discoveredAt: {
-      displayName: 'DiscoveredAt';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
-    };
-    discoveryProtocol: {
-      displayName: 'DiscoveryProtocol';
+    discoveryMethod: {
+      displayName: 'DiscoveryMethod';
       multiplicity: false;
       nullable: false;
       type: 'string';
+    };
+    discoveryTimestamp: {
+      displayName: 'DiscoveryTimestamp';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -53,23 +59,35 @@ export namespace registerDiscoveryPeer {
       nullable: false;
       type: 'string';
     };
-    isReachable: {
-      displayName: 'IsReachable';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
     };
-    peerAddress: {
-      displayName: 'PeerAddress';
+    peerHostname: {
+      displayName: 'PeerHostname';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    signalStrength: {
-      displayName: 'SignalStrength';
+    peerPort: {
+      displayName: 'PeerPort';
       multiplicity: false;
       nullable: false;
-      type: 'double';
+      type: 'integer';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    trusted: {
+      displayName: 'Trusted';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,14 +104,16 @@ export namespace registerDiscoveryPeer {
   };
 
   /**
-   * Registers a newly discovered network peer with its protocol and signal metadata.
+   * Registers a new peer node into the discovery record set, validating hostname format and port range before admission.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly discoveredAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly discoveryMethod: ActionParam.PrimitiveType<'string'>;
 
-    readonly discoveryProtocol: ActionParam.PrimitiveType<'string'>;
+    readonly discoveryTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -103,11 +123,15 @@ export namespace registerDiscoveryPeer {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isReachable?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly peerAddress: ActionParam.PrimitiveType<'string'>;
+    readonly peerHostname: ActionParam.PrimitiveType<'string'>;
 
-    readonly signalStrength: ActionParam.PrimitiveType<'double'>;
+    readonly peerPort: ActionParam.PrimitiveType<'integer'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly trusted?: ActionParam.PrimitiveType<'boolean'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace registerDiscoveryPeer {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Registers a newly discovered network peer with its protocol and signal metadata.
+     * Registers a new peer node into the discovery record set, validating hostname format and port range before admission.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: registerDiscoveryPeer.Params,
@@ -132,29 +156,32 @@ export namespace registerDiscoveryPeer {
 }
 
 /**
- * Registers a newly discovered network peer with its protocol and signal metadata.
+ * Registers a new peer node into the discovery record set, validating hostname format and port range before admission.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"timestamp">} [discoveredAt]
- * @param {ActionParam.PrimitiveType<"string">} discoveryProtocol
+ * @param {ActionParam.PrimitiveType<"string">} discoveryMethod
+ * @param {ActionParam.PrimitiveType<"timestamp">} [discoveryTimestamp]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isReachable]
- * @param {ActionParam.PrimitiveType<"string">} peerAddress
- * @param {ActionParam.PrimitiveType<"double">} signalStrength
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} peerHostname
+ * @param {ActionParam.PrimitiveType<"integer">} peerPort
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"boolean">} [trusted]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface registerDiscoveryPeer extends ActionDefinition<registerDiscoveryPeer.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'registerDiscoveryPeer';
-    description: 'Registers a newly discovered network peer with its protocol and signal metadata.';
+    description: 'Registers a new peer node into the discovery record set, validating hostname format and port range before admission.';
     displayName: 'Register Discovery Peer';
     modifiedEntities: {
       NetworkDiscoveryRecord: {

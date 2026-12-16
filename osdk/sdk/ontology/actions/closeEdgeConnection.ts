@@ -11,20 +11,20 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace closeEdgeConnection {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    bytesReceived: {
-      displayName: 'BytesReceived';
+    bandwidthKbps: {
+      displayName: 'BandwidthKbps';
       multiplicity: false;
       nullable: false;
-      type: 'integer';
+      type: 'double';
     };
-    bytesSent: {
-      displayName: 'BytesSent';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
-      type: 'integer';
+      nullable: true;
+      type: 'string';
     };
-    connectionProtocol: {
-      displayName: 'ConnectionProtocol';
+    connectionState: {
+      displayName: 'ConnectionState';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -59,17 +59,35 @@ export namespace closeEdgeConnection {
       nullable: false;
       type: 'string';
     };
-    latencyMs: {
-      displayName: 'LatencyMs';
-      multiplicity: false;
-      nullable: true;
-      type: 'double';
-    };
-    openedAt: {
-      displayName: 'OpenedAt';
+    lastHeartbeat: {
+      displayName: 'LastHeartbeat';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
+    };
+    latencyMs: {
+      displayName: 'LatencyMs';
+      multiplicity: false;
+      nullable: false;
+      type: 'double';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    tlsVersion: {
+      displayName: 'TlsVersion';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,14 +104,14 @@ export namespace closeEdgeConnection {
   };
 
   /**
-   * Gracefully terminates an active edge connection and records final metrics.
+   * Gracefully terminates an active edge connection, updating state to CLOSED and recording the teardown timestamp.
    */
   export interface Params {
-    readonly bytesReceived: ActionParam.PrimitiveType<'integer'>;
+    readonly bandwidthKbps: ActionParam.PrimitiveType<'double'>;
 
-    readonly bytesSent: ActionParam.PrimitiveType<'integer'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly connectionProtocol: ActionParam.PrimitiveType<'string'>;
+    readonly connectionState: ActionParam.PrimitiveType<'string'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -105,9 +123,15 @@ export namespace closeEdgeConnection {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly latencyMs?: ActionParam.PrimitiveType<'double'> | null;
+    readonly lastHeartbeat?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly openedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly latencyMs: ActionParam.PrimitiveType<'double'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly tlsVersion?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace closeEdgeConnection {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Gracefully terminates an active edge connection and records final metrics.
+     * Gracefully terminates an active edge connection, updating state to CLOSED and recording the teardown timestamp.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: closeEdgeConnection.Params,
@@ -132,29 +156,32 @@ export namespace closeEdgeConnection {
 }
 
 /**
- * Gracefully terminates an active edge connection and records final metrics.
+ * Gracefully terminates an active edge connection, updating state to CLOSED and recording the teardown timestamp.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"integer">} bytesReceived
- * @param {ActionParam.PrimitiveType<"integer">} bytesSent
- * @param {ActionParam.PrimitiveType<"string">} connectionProtocol
+ * @param {ActionParam.PrimitiveType<"double">} bandwidthKbps
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} connectionState
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"double">} [latencyMs]
- * @param {ActionParam.PrimitiveType<"timestamp">} [openedAt]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [lastHeartbeat]
+ * @param {ActionParam.PrimitiveType<"double">} latencyMs
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} [tlsVersion]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface closeEdgeConnection extends ActionDefinition<closeEdgeConnection.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'closeEdgeConnection';
-    description: 'Gracefully terminates an active edge connection and records final metrics.';
+    description: 'Gracefully terminates an active edge connection, updating state to CLOSED and recording the teardown timestamp.';
     displayName: 'Close Edge Connection';
     modifiedEntities: {
       EdgeConnection: {
