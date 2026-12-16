@@ -2,7 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { WatashiHostProcess } from './WatashiHostProcess.js';
-import type { EdgeConnection } from './EdgeConnection.js';
+import type { DeploymentArtifact } from './DeploymentArtifact.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,24 +18,34 @@ import type {
 
 export namespace EdgeModule {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'deployedAt'
+    | 'deployed'
     | 'egressPermitted'
     | 'entityId'
-    | 'entryPoint'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isActive'
-    | 'kotodamaVersion'
+    | 'moduleDigest'
     | 'moduleName'
+    | 'moduleSizeBytes'
+    | 'moduleType'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly edgeModules: EdgeConnection.ObjectSet;
+    readonly bundledModules: $SingleLinkAccessor<DeploymentArtifact>;
+    readonly deployedModules: $SingleLinkAccessor<WatashiHostProcess>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -45,9 +55,9 @@ export namespace EdgeModule {
     /**
      *   property status: active
      *
-     *   display name: 'DeployedAt'
+     *   display name: 'Deployed'
      */
-    readonly deployedAt: $PropType['timestamp'] | undefined;
+    readonly deployed: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -63,12 +73,6 @@ export namespace EdgeModule {
     /**
      *   property status: active
      *
-     *   display name: 'EntryPoint'
-     */
-    readonly entryPoint: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -81,21 +85,39 @@ export namespace EdgeModule {
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'ModuleDigest'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'KotodamaVersion'
-     */
-    readonly kotodamaVersion: $PropType['string'] | undefined;
+    readonly moduleDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'ModuleName'
      */
     readonly moduleName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ModuleSizeBytes'
+     */
+    readonly moduleSizeBytes: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ModuleType'
+     */
+    readonly moduleType: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -138,7 +160,7 @@ export interface EdgeModule extends $ObjectTypeDefinition {
     strictProps: EdgeModule.StrictProps;
     requiredProps: 'entityId';
     apiName: 'EdgeModule';
-    description: 'A WASM-based edge module (etzhayyim) deployed to the Watashi runtime for actor-side computation.';
+    description: 'A deployable WASM or native module that extends Watashi host capabilities at the edge.';
     displayName: 'Edge Module';
     icon: {
       type: 'blueprint';
@@ -147,18 +169,25 @@ export interface EdgeModule extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      edgeModules: $ObjectMetadata.Link<EdgeConnection, true>;
+      bundledModules: $ObjectMetadata.Link<DeploymentArtifact, false>;
+      deployedModules: $ObjectMetadata.Link<WatashiHostProcess, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -168,9 +197,9 @@ export interface EdgeModule extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DeployedAt'
+       *   display name: 'Deployed'
        */
-      deployedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      deployed: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -186,12 +215,6 @@ export interface EdgeModule extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntryPoint'
-       */
-      entryPoint: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -204,21 +227,39 @@ export interface EdgeModule extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'ModuleDigest'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'KotodamaVersion'
-       */
-      kotodamaVersion: $PropertyDef<'string', 'nullable', 'single'>;
+      moduleDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'ModuleName'
        */
       moduleName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ModuleSizeBytes'
+       */
+      moduleSizeBytes: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ModuleType'
+       */
+      moduleType: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

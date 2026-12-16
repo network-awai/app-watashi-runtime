@@ -2,7 +2,7 @@
   "actionTypes": {
     "close-edge-connection": {
       "apiName": "close-edge-connection",
-      "description": "Gracefully terminates an active edge connection and records final metrics.",
+      "description": "Gracefully terminates an active edge connection, updating state to CLOSED and recording the teardown timestamp.",
       "displayName": "Close Edge Connection",
       "operations": [
         {
@@ -11,30 +11,30 @@
         }
       ],
       "parameters": {
-        "bytesReceived": {
+        "bandwidthKbps": {
           "dataType": {
-            "type": "integer"
+            "type": "double"
           },
           "description": "",
-          "displayName": "BytesReceived",
+          "displayName": "BandwidthKbps",
           "required": true,
           "typeClasses": []
         },
-        "bytesSent": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "BytesSent",
-          "required": true,
-          "typeClasses": []
-        },
-        "connectionProtocol": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ConnectionProtocol",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "connectionState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ConnectionState",
           "required": true,
           "typeClasses": []
         },
@@ -127,21 +127,48 @@
             }
           }
         },
+        "lastHeartbeat": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "LastHeartbeat",
+          "required": false,
+          "typeClasses": []
+        },
         "latencyMs": {
           "dataType": {
             "type": "double"
           },
           "description": "",
           "displayName": "LatencyMs",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "openedAt": {
+        "repositoryAnchorId": {
           "dataType": {
-            "type": "timestamp"
+            "type": "string"
           },
           "description": "",
-          "displayName": "OpenedAt",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "tlsVersion": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "TlsVersion",
           "required": false,
           "typeClasses": []
         },
@@ -169,7 +196,7 @@
     },
     "deploy-edge-module": {
       "apiName": "deploy-edge-module",
-      "description": "Deploys a WASM edge module to the Watashi runtime and marks it as active.",
+      "description": "Deploys a validated edge module onto a target Watashi host process, verifying digest integrity and egress policy.",
       "displayName": "Deploy Edge Module",
       "operations": [
         {
@@ -178,6 +205,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -187,12 +223,12 @@
           "required": true,
           "typeClasses": []
         },
-        "deployedAt": {
+        "deployed": {
           "dataType": {
-            "type": "timestamp"
+            "type": "boolean"
           },
           "description": "",
-          "displayName": "DeployedAt",
+          "displayName": "Deployed",
           "required": false,
           "typeClasses": []
         },
@@ -211,15 +247,6 @@
           },
           "description": "",
           "displayName": "EntityId",
-          "required": true,
-          "typeClasses": []
-        },
-        "entryPoint": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "EntryPoint",
           "required": true,
           "typeClasses": []
         },
@@ -285,21 +312,12 @@
             }
           }
         },
-        "isActive": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsActive",
-          "required": false,
-          "typeClasses": []
-        },
-        "kotodamaVersion": {
+        "moduleDigest": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "KotodamaVersion",
+          "displayName": "ModuleDigest",
           "required": true,
           "typeClasses": []
         },
@@ -310,6 +328,42 @@
           "description": "",
           "displayName": "ModuleName",
           "required": true,
+          "typeClasses": []
+        },
+        "moduleSizeBytes": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "ModuleSizeBytes",
+          "required": false,
+          "typeClasses": []
+        },
+        "moduleType": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ModuleType",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -336,7 +390,7 @@
     },
     "promote-release-artifact": {
       "apiName": "promote-release-artifact",
-      "description": "Promotes a built artifact to a target environment and updates its signed status.",
+      "description": "Promotes a deployment artifact from VALIDATE_ONLY to VALIDATE_AND_EXECUTE, advancing the release pipeline stage.",
       "displayName": "Promote Release Artifact",
       "operations": [
         {
@@ -345,39 +399,48 @@
         }
       ],
       "parameters": {
-        "artifactName": {
+        "artifactSizeBytes": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "ArtifactSizeBytes",
+          "required": false,
+          "typeClasses": []
+        },
+        "artifactVersion": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ArtifactName",
+          "displayName": "ArtifactVersion",
           "required": true,
           "typeClasses": []
         },
-        "artifactType": {
+        "buildDigest": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ArtifactType",
+          "displayName": "BuildDigest",
           "required": true,
           "typeClasses": []
         },
-        "buildCommit": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "BuildCommit",
-          "required": true,
-          "typeClasses": []
-        },
-        "builtAt": {
+        "buildTimestamp": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "BuiltAt",
+          "displayName": "BuildTimestamp",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
@@ -470,12 +533,21 @@
             }
           }
         },
-        "isSigned": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "boolean"
+            "type": "string"
           },
           "description": "",
-          "displayName": "IsSigned",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -503,7 +575,7 @@
     },
     "register-discovery-peer": {
       "apiName": "register-discovery-peer",
-      "description": "Registers a newly discovered network peer with its protocol and signal metadata.",
+      "description": "Registers a new peer node into the discovery record set, validating hostname format and port range before admission.",
       "displayName": "Register Discovery Peer",
       "operations": [
         {
@@ -512,6 +584,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -521,22 +602,22 @@
           "required": true,
           "typeClasses": []
         },
-        "discoveredAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "DiscoveredAt",
-          "required": false,
-          "typeClasses": []
-        },
-        "discoveryProtocol": {
+        "discoveryMethod": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "DiscoveryProtocol",
+          "displayName": "DiscoveryMethod",
           "required": true,
+          "typeClasses": []
+        },
+        "discoveryTimestamp": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "DiscoveryTimestamp",
+          "required": false,
           "typeClasses": []
         },
         "egressPermitted": {
@@ -619,31 +700,49 @@
             }
           }
         },
-        "isReachable": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsReachable",
-          "required": false,
-          "typeClasses": []
-        },
-        "peerAddress": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "PeerAddress",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "peerHostname": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "PeerHostname",
           "required": true,
           "typeClasses": []
         },
-        "signalStrength": {
+        "peerPort": {
           "dataType": {
-            "type": "double"
+            "type": "integer"
           },
           "description": "",
-          "displayName": "SignalStrength",
+          "displayName": "PeerPort",
           "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "trusted": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "Trusted",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -670,7 +769,7 @@
     },
     "start-host-process": {
       "apiName": "start-host-process",
-      "description": "Launches a new Watashi host process instance and records its startup metadata.",
+      "description": "Launches a new Watashi native host process instance with the specified configuration and records the process lifecycle.",
       "displayName": "Start Host Process",
       "operations": [
         {
@@ -679,6 +778,24 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "cpuUsagePercent": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "CpuUsagePercent",
+          "required": true,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -768,6 +885,15 @@
             }
           }
         },
+        "healthy": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "Healthy",
+          "required": false,
+          "typeClasses": []
+        },
         "hostVersion": {
           "dataType": {
             "type": "string"
@@ -777,21 +903,21 @@
           "required": true,
           "typeClasses": []
         },
-        "isRunning": {
+        "memoryResidentKb": {
           "dataType": {
-            "type": "boolean"
+            "type": "integer"
           },
           "description": "",
-          "displayName": "IsRunning",
-          "required": true,
+          "displayName": "MemoryResidentKb",
+          "required": false,
           "typeClasses": []
         },
-        "platform": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "Platform",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
@@ -802,6 +928,15 @@
           "description": "",
           "displayName": "ProcessId",
           "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "startedAt": {
@@ -838,117 +973,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for network-awai/app-watashi-runtime under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "DeploymentArtifact": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -957,20 +1084,38 @@
       },
       "linkTypes": [
         {
-          "apiName": "artifacts",
+          "apiName": "promotedArtifacts",
           "cardinality": "ONE",
-          "displayName": "artifacts",
+          "displayName": "promotedArtifacts",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.ReleasePipeline.produced-artifacts.DeploymentArtifact",
+          "linkTypeRid": "ri.ReleasePipeline.release-pipeline-promotes-artifact.DeploymentArtifact",
           "objectTypeApiName": "ReleasePipeline",
           "status": "ACTIVE"
         },
         {
-          "apiName": "deploymentArtifacts",
+          "apiName": "artifacts",
           "cardinality": "MANY",
-          "displayName": "deploymentArtifacts",
-          "linkTypeRid": "ri.DeploymentArtifact.deployed-to-host.WatashiHostProcess",
-          "objectTypeApiName": "WatashiHostProcess",
+          "displayName": "artifacts",
+          "linkTypeRid": "ri.DeploymentArtifact.deployment-artifact-contains-module.EdgeModule",
+          "objectTypeApiName": "EdgeModule",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.watashi-runtime-to-repository-anchor.DeploymentArtifact",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.watashi-runtime-to-canonical-parent.DeploymentArtifact",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -978,7 +1123,7 @@
         "aliases": [],
         "apiName": "DeploymentArtifact",
         "datasources": [],
-        "description": "A build artifact produced by the release workflow for distribution to target environments.",
+        "description": "A versioned, signed build artifact eligible for promotion through the release pipeline to edge hosts.",
         "displayName": "Deployment Artifact",
         "icon": {
           "color": "#2D72D2",
@@ -988,48 +1133,60 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "artifactName": {
+          "artifactSizeBytes": {
             "dataType": {
-              "type": "string"
+              "type": "integer"
             },
-            "displayName": "ArtifactName",
-            "rid": "ri.DeploymentArtifact.artifactName",
+            "displayName": "ArtifactSizeBytes",
+            "rid": "ri.DeploymentArtifact.artifactSizeBytes",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "artifactType": {
+          "artifactVersion": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ArtifactType",
-            "rid": "ri.DeploymentArtifact.artifactType",
+            "displayName": "ArtifactVersion",
+            "rid": "ri.DeploymentArtifact.artifactVersion",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "buildCommit": {
+          "buildDigest": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "BuildCommit",
-            "rid": "ri.DeploymentArtifact.buildCommit",
+            "displayName": "BuildDigest",
+            "rid": "ri.DeploymentArtifact.buildDigest",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "builtAt": {
+          "buildTimestamp": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "BuiltAt",
-            "rid": "ri.DeploymentArtifact.builtAt",
+            "displayName": "BuildTimestamp",
+            "rid": "ri.DeploymentArtifact.buildTimestamp",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.DeploymentArtifact.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1096,12 +1253,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isSigned": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsSigned",
-            "rid": "ri.DeploymentArtifact.isSigned",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.DeploymentArtifact.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.DeploymentArtifact.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1142,7 +1311,7 @@
     "EdgeConnection": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1152,11 +1321,19 @@
       "linkTypes": [
         {
           "apiName": "connections",
-          "cardinality": "ONE",
+          "cardinality": "MANY",
           "displayName": "connections",
+          "linkTypeRid": "ri.EdgeConnection.edge-connection-links-peer.NetworkDiscoveryRecord",
+          "objectTypeApiName": "NetworkDiscoveryRecord",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "establishedConnections",
+          "cardinality": "ONE",
+          "displayName": "establishedConnections",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.EdgeModule.active-connections.EdgeConnection",
-          "objectTypeApiName": "EdgeModule",
+          "linkTypeRid": "ri.NetworkDiscoveryRecord.network-discovery-record-establishes-connection.EdgeConnection",
+          "objectTypeApiName": "NetworkDiscoveryRecord",
           "status": "ACTIVE"
         }
       ],
@@ -1164,7 +1341,7 @@
         "aliases": [],
         "apiName": "EdgeConnection",
         "datasources": [],
-        "description": "An active network connection between the Watashi host and a deployed edge module or remote peer.",
+        "description": "A network connection record between a Watashi host and a remote peer node in the mesh.",
         "displayName": "Edge Connection",
         "icon": {
           "color": "#2D72D2",
@@ -1174,36 +1351,36 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "bytesReceived": {
+          "bandwidthKbps": {
             "dataType": {
-              "type": "integer"
+              "type": "double"
             },
-            "displayName": "BytesReceived",
-            "rid": "ri.EdgeConnection.bytesReceived",
+            "displayName": "BandwidthKbps",
+            "rid": "ri.EdgeConnection.bandwidthKbps",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "bytesSent": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "BytesSent",
-            "rid": "ri.EdgeConnection.bytesSent",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "connectionProtocol": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ConnectionProtocol",
-            "rid": "ri.EdgeConnection.connectionProtocol",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.EdgeConnection.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "connectionState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ConnectionState",
+            "rid": "ri.EdgeConnection.connectionState",
             "status": {
               "type": "active"
             },
@@ -1270,6 +1447,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "lastHeartbeat": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "LastHeartbeat",
+            "rid": "ri.EdgeConnection.lastHeartbeat",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "latencyMs": {
             "dataType": {
               "type": "double"
@@ -1282,12 +1471,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "openedAt": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "OpenedAt",
-            "rid": "ri.EdgeConnection.openedAt",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.EdgeConnection.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.EdgeConnection.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "tlsVersion": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "TlsVersion",
+            "rid": "ri.EdgeConnection.tlsVersion",
             "status": {
               "type": "active"
             },
@@ -1328,7 +1541,7 @@
     "EdgeModule": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1337,20 +1550,21 @@
       },
       "linkTypes": [
         {
-          "apiName": "edgeModules",
+          "apiName": "deployedModules",
           "cardinality": "ONE",
-          "displayName": "edgeModules",
+          "displayName": "deployedModules",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.WatashiHostProcess.hosted-edge-modules.EdgeModule",
+          "linkTypeRid": "ri.WatashiHostProcess.host-process-carries-module.EdgeModule",
           "objectTypeApiName": "WatashiHostProcess",
           "status": "ACTIVE"
         },
         {
-          "apiName": "edgeModules",
-          "cardinality": "MANY",
-          "displayName": "edgeModules",
-          "linkTypeRid": "ri.EdgeModule.active-connections.EdgeConnection",
-          "objectTypeApiName": "EdgeConnection",
+          "apiName": "bundledModules",
+          "cardinality": "ONE",
+          "displayName": "bundledModules",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.DeploymentArtifact.deployment-artifact-contains-module.EdgeModule",
+          "objectTypeApiName": "DeploymentArtifact",
           "status": "ACTIVE"
         }
       ],
@@ -1358,7 +1572,7 @@
         "aliases": [],
         "apiName": "EdgeModule",
         "datasources": [],
-        "description": "A WASM-based edge module (etzhayyim) deployed to the Watashi runtime for actor-side computation.",
+        "description": "A deployable WASM or native module that extends Watashi host capabilities at the edge.",
         "displayName": "Edge Module",
         "icon": {
           "color": "#2D72D2",
@@ -1368,6 +1582,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.EdgeModule.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1380,12 +1606,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "deployedAt": {
+          "deployed": {
             "dataType": {
-              "type": "timestamp"
+              "type": "boolean"
             },
-            "displayName": "DeployedAt",
-            "rid": "ri.EdgeModule.deployedAt",
+            "displayName": "Deployed",
+            "rid": "ri.EdgeModule.deployed",
             "status": {
               "type": "active"
             },
@@ -1416,18 +1642,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "entryPoint": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "EntryPoint",
-            "rid": "ri.EdgeModule.entryPoint",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "executionMode": {
             "dataType": {
               "type": "string"
@@ -1452,24 +1666,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isActive": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "IsActive",
-            "rid": "ri.EdgeModule.isActive",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "kotodamaVersion": {
+          "moduleDigest": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "KotodamaVersion",
-            "rid": "ri.EdgeModule.kotodamaVersion",
+            "displayName": "ModuleDigest",
+            "rid": "ri.EdgeModule.moduleDigest",
             "status": {
               "type": "active"
             },
@@ -1482,6 +1684,54 @@
             },
             "displayName": "ModuleName",
             "rid": "ri.EdgeModule.moduleName",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "moduleSizeBytes": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "ModuleSizeBytes",
+            "rid": "ri.EdgeModule.moduleSizeBytes",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "moduleType": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ModuleType",
+            "rid": "ri.EdgeModule.moduleType",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.EdgeModule.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.EdgeModule.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1522,7 +1772,7 @@
     "NetworkDiscoveryRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1531,12 +1781,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "discoveryRecords",
+          "apiName": "discoveryRecord",
           "cardinality": "ONE",
-          "displayName": "discoveryRecords",
+          "displayName": "discoveryRecord",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.WatashiHostProcess.discovered-peers.NetworkDiscoveryRecord",
-          "objectTypeApiName": "WatashiHostProcess",
+          "linkTypeRid": "ri.EdgeConnection.edge-connection-links-peer.NetworkDiscoveryRecord",
+          "objectTypeApiName": "EdgeConnection",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "discoveryRecords",
+          "cardinality": "MANY",
+          "displayName": "discoveryRecords",
+          "linkTypeRid": "ri.NetworkDiscoveryRecord.network-discovery-record-establishes-connection.EdgeConnection",
+          "objectTypeApiName": "EdgeConnection",
           "status": "ACTIVE"
         }
       ],
@@ -1544,7 +1802,7 @@
         "aliases": [],
         "apiName": "NetworkDiscoveryRecord",
         "datasources": [],
-        "description": "A record of peer discovery events on the local network managed by the watashi-host discovery subsystem.",
+        "description": "A record of a peer discovered on the local or WAN network during mDNS or manual registration.",
         "displayName": "Network Discovery Record",
         "icon": {
           "color": "#2D72D2",
@@ -1554,6 +1812,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.NetworkDiscoveryRecord.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1566,24 +1836,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "discoveredAt": {
+          "discoveryMethod": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "DiscoveredAt",
-            "rid": "ri.NetworkDiscoveryRecord.discoveredAt",
+            "displayName": "DiscoveryMethod",
+            "rid": "ri.NetworkDiscoveryRecord.discoveryMethod",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "discoveryProtocol": {
+          "discoveryTimestamp": {
             "dataType": {
-              "type": "string"
+              "type": "timestamp"
             },
-            "displayName": "DiscoveryProtocol",
-            "rid": "ri.NetworkDiscoveryRecord.discoveryProtocol",
+            "displayName": "DiscoveryTimestamp",
+            "rid": "ri.NetworkDiscoveryRecord.discoveryTimestamp",
             "status": {
               "type": "active"
             },
@@ -1638,36 +1908,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isReachable": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "IsReachable",
-            "rid": "ri.NetworkDiscoveryRecord.isReachable",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "peerAddress": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "PeerAddress",
-            "rid": "ri.NetworkDiscoveryRecord.peerAddress",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.NetworkDiscoveryRecord.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "signalStrength": {
+          "peerHostname": {
             "dataType": {
-              "type": "double"
+              "type": "string"
             },
-            "displayName": "SignalStrength",
-            "rid": "ri.NetworkDiscoveryRecord.signalStrength",
+            "displayName": "PeerHostname",
+            "rid": "ri.NetworkDiscoveryRecord.peerHostname",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "peerPort": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "PeerPort",
+            "rid": "ri.NetworkDiscoveryRecord.peerPort",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.NetworkDiscoveryRecord.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "trusted": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "Trusted",
+            "rid": "ri.NetworkDiscoveryRecord.trusted",
             "status": {
               "type": "active"
             },
@@ -1708,7 +2002,7 @@
     "ReleasePipeline": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1717,10 +2011,10 @@
       },
       "linkTypes": [
         {
-          "apiName": "releasePipelines",
+          "apiName": "pipelines",
           "cardinality": "MANY",
-          "displayName": "releasePipelines",
-          "linkTypeRid": "ri.ReleasePipeline.produced-artifacts.DeploymentArtifact",
+          "displayName": "pipelines",
+          "linkTypeRid": "ri.ReleasePipeline.release-pipeline-promotes-artifact.DeploymentArtifact",
           "objectTypeApiName": "DeploymentArtifact",
           "status": "ACTIVE"
         }
@@ -1729,7 +2023,7 @@
         "aliases": [],
         "apiName": "ReleasePipeline",
         "datasources": [],
-        "description": "A GitHub Actions release workflow run that produces and publishes deployment artifacts.",
+        "description": "A CI/CD pipeline record tracking artifact promotion stages from build through deployment.",
         "displayName": "Release Pipeline",
         "icon": {
           "color": "#2D72D2",
@@ -1739,6 +2033,30 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ReleasePipeline.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "completedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "CompletedAt",
+            "rid": "ri.ReleasePipeline.completedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1799,24 +2117,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isSuccessful": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsSuccessful",
-            "rid": "ri.ReleasePipeline.isSuccessful",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ReleasePipeline.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "runNumber": {
+          "pipelineStage": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "PipelineStage",
+            "rid": "ri.ReleasePipeline.pipelineStage",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "pipelineStatus": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "PipelineStatus",
+            "rid": "ri.ReleasePipeline.pipelineStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ReleasePipeline.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "retryCount": {
             "dataType": {
               "type": "integer"
             },
-            "displayName": "RunNumber",
-            "rid": "ri.ReleasePipeline.runNumber",
+            "displayName": "RetryCount",
+            "rid": "ri.ReleasePipeline.retryCount",
             "status": {
               "type": "active"
             },
@@ -1829,18 +2183,6 @@
             },
             "displayName": "StartedAt",
             "rid": "ri.ReleasePipeline.startedAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "triggerBranch": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "TriggerBranch",
-            "rid": "ri.ReleasePipeline.triggerBranch",
             "status": {
               "type": "active"
             },
@@ -1870,18 +2212,6 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
-          },
-          "workflowName": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "WorkflowName",
-            "rid": "ri.ReleasePipeline.workflowName",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
           }
         },
         "rid": "ri.ReleasePipeline",
@@ -1893,7 +2223,7 @@
     "WatashiHostProcess": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1905,25 +2235,8 @@
           "apiName": "hostProcesses",
           "cardinality": "MANY",
           "displayName": "hostProcesses",
-          "linkTypeRid": "ri.WatashiHostProcess.hosted-edge-modules.EdgeModule",
+          "linkTypeRid": "ri.WatashiHostProcess.host-process-carries-module.EdgeModule",
           "objectTypeApiName": "EdgeModule",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "hostProcessesViaDiscoveredPeers",
-          "cardinality": "MANY",
-          "displayName": "hostProcessesViaDiscoveredPeers",
-          "linkTypeRid": "ri.WatashiHostProcess.discovered-peers.NetworkDiscoveryRecord",
-          "objectTypeApiName": "NetworkDiscoveryRecord",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "hostProcesses",
-          "cardinality": "ONE",
-          "displayName": "hostProcesses",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.DeploymentArtifact.deployed-to-host.WatashiHostProcess",
-          "objectTypeApiName": "DeploymentArtifact",
           "status": "ACTIVE"
         }
       ],
@@ -1931,7 +2244,7 @@
         "aliases": [],
         "apiName": "WatashiHostProcess",
         "datasources": [],
-        "description": "A running instance of the native Watashi host binary that orchestrates edge discovery, networking, and UI rendering.",
+        "description": "A running Watashi native host process instance on a target machine.",
         "displayName": "Watashi Host Process",
         "icon": {
           "color": "#2D72D2",
@@ -1941,6 +2254,30 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.WatashiHostProcess.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "cpuUsagePercent": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "CpuUsagePercent",
+            "rid": "ri.WatashiHostProcess.cpuUsagePercent",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -2001,6 +2338,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "healthy": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "Healthy",
+            "rid": "ri.WatashiHostProcess.healthy",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "hostVersion": {
             "dataType": {
               "type": "string"
@@ -2013,24 +2362,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isRunning": {
+          "memoryResidentKb": {
             "dataType": {
-              "type": "boolean"
+              "type": "integer"
             },
-            "displayName": "IsRunning",
-            "rid": "ri.WatashiHostProcess.isRunning",
+            "displayName": "MemoryResidentKb",
+            "rid": "ri.WatashiHostProcess.memoryResidentKb",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "platform": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "Platform",
-            "rid": "ri.WatashiHostProcess.platform",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.WatashiHostProcess.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -2043,6 +2392,18 @@
             },
             "displayName": "ProcessId",
             "rid": "ri.WatashiHostProcess.processId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.WatashiHostProcess.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -2091,54 +2452,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "watashiRuntimeGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "watashiRuntimeGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.watashi-runtime-to-repository-anchor.DeploymentArtifact",
+          "objectTypeApiName": "DeploymentArtifact",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "watashiRuntimeDomainItems",
+          "cardinality": "MANY",
+          "displayName": "watashiRuntimeDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.watashi-runtime-to-canonical-parent.DeploymentArtifact",
+          "objectTypeApiName": "DeploymentArtifact",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "networkAwaiAppWatashiRuntime",
-    "description": "Ontology for the Watashi runtime platform covering native host processes, WASM edge modules, network discovery, and deployment artifacts.",
+    "description": "Governed ontology for the Watashi edge-host runtime covering peer discovery, module deployment, release promotion, and host process lifecycle management.",
     "displayName": "Watashi Runtime Ontology",
     "rid": "ri.ontology.main.ontology.network-awai-app-watashi-runtime-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

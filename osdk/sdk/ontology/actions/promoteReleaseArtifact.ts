@@ -11,29 +11,35 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace promoteReleaseArtifact {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    artifactName: {
-      displayName: 'ArtifactName';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    artifactType: {
-      displayName: 'ArtifactType';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    buildCommit: {
-      displayName: 'BuildCommit';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    builtAt: {
-      displayName: 'BuiltAt';
+    artifactSizeBytes: {
+      displayName: 'ArtifactSizeBytes';
       multiplicity: false;
       nullable: true;
+      type: 'integer';
+    };
+    artifactVersion: {
+      displayName: 'ArtifactVersion';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    buildDigest: {
+      displayName: 'BuildDigest';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    buildTimestamp: {
+      displayName: 'BuildTimestamp';
+      multiplicity: false;
+      nullable: false;
       type: 'timestamp';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -65,11 +71,17 @@ export namespace promoteReleaseArtifact {
       nullable: false;
       type: 'string';
     };
-    isSigned: {
-      displayName: 'IsSigned';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,16 +98,18 @@ export namespace promoteReleaseArtifact {
   };
 
   /**
-   * Promotes a built artifact to a target environment and updates its signed status.
+   * Promotes a deployment artifact from VALIDATE_ONLY to VALIDATE_AND_EXECUTE, advancing the release pipeline stage.
    */
   export interface Params {
-    readonly artifactName: ActionParam.PrimitiveType<'string'>;
+    readonly artifactSizeBytes?: ActionParam.PrimitiveType<'integer'> | null;
 
-    readonly artifactType: ActionParam.PrimitiveType<'string'>;
+    readonly artifactVersion: ActionParam.PrimitiveType<'string'>;
 
-    readonly buildCommit: ActionParam.PrimitiveType<'string'>;
+    readonly buildDigest: ActionParam.PrimitiveType<'string'>;
 
-    readonly builtAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly buildTimestamp: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -107,7 +121,9 @@ export namespace promoteReleaseArtifact {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isSigned?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +133,7 @@ export namespace promoteReleaseArtifact {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Promotes a built artifact to a target environment and updates its signed status.
+     * Promotes a deployment artifact from VALIDATE_ONLY to VALIDATE_AND_EXECUTE, advancing the release pipeline stage.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: promoteReleaseArtifact.Params,
@@ -132,29 +148,31 @@ export namespace promoteReleaseArtifact {
 }
 
 /**
- * Promotes a built artifact to a target environment and updates its signed status.
+ * Promotes a deployment artifact from VALIDATE_ONLY to VALIDATE_AND_EXECUTE, advancing the release pipeline stage.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} artifactName
- * @param {ActionParam.PrimitiveType<"string">} artifactType
- * @param {ActionParam.PrimitiveType<"string">} buildCommit
- * @param {ActionParam.PrimitiveType<"timestamp">} [builtAt]
+ * @param {ActionParam.PrimitiveType<"integer">} [artifactSizeBytes]
+ * @param {ActionParam.PrimitiveType<"string">} artifactVersion
+ * @param {ActionParam.PrimitiveType<"string">} buildDigest
+ * @param {ActionParam.PrimitiveType<"timestamp">} buildTimestamp
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isSigned]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface promoteReleaseArtifact extends ActionDefinition<promoteReleaseArtifact.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'promoteReleaseArtifact';
-    description: 'Promotes a built artifact to a target environment and updates its signed status.';
+    description: 'Promotes a deployment artifact from VALIDATE_ONLY to VALIDATE_AND_EXECUTE, advancing the release pipeline stage.';
     displayName: 'Promote Release Artifact';
     modifiedEntities: {
       DeploymentArtifact: {

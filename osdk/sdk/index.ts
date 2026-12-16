@@ -14,7 +14,9 @@ export {
   DeploymentArtifact,
   EdgeConnection,
   EdgeModule,
+  RepositoryAnchor,
   NetworkDiscoveryRecord,
+  SekaiShushuDomain,
   ReleasePipeline,
   WatashiHostProcess,
 } from './ontology/objects.js';

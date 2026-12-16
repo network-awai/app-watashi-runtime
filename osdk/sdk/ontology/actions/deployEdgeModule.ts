@@ -11,17 +11,23 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace deployEdgeModule {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
     };
-    deployedAt: {
-      displayName: 'DeployedAt';
+    deployed: {
+      displayName: 'Deployed';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'boolean';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -31,12 +37,6 @@ export namespace deployEdgeModule {
     };
     entityId: {
       displayName: 'EntityId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    entryPoint: {
-      displayName: 'EntryPoint';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -53,14 +53,8 @@ export namespace deployEdgeModule {
       nullable: false;
       type: 'string';
     };
-    isActive: {
-      displayName: 'IsActive';
-      multiplicity: false;
-      nullable: true;
-      type: 'boolean';
-    };
-    kotodamaVersion: {
-      displayName: 'KotodamaVersion';
+    moduleDigest: {
+      displayName: 'ModuleDigest';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -69,6 +63,30 @@ export namespace deployEdgeModule {
       displayName: 'ModuleName';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    moduleSizeBytes: {
+      displayName: 'ModuleSizeBytes';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
+    };
+    moduleType: {
+      displayName: 'ModuleType';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -86,28 +104,34 @@ export namespace deployEdgeModule {
   };
 
   /**
-   * Deploys a WASM edge module to the Watashi runtime and marks it as active.
+   * Deploys a validated edge module onto a target Watashi host process, verifying digest integrity and egress policy.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly deployedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly deployed?: ActionParam.PrimitiveType<'boolean'> | null;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
     readonly entityId: ActionParam.PrimitiveType<'string'>;
 
-    readonly entryPoint: ActionParam.PrimitiveType<'string'>;
-
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
-
-    readonly kotodamaVersion: ActionParam.PrimitiveType<'string'>;
+    readonly moduleDigest: ActionParam.PrimitiveType<'string'>;
 
     readonly moduleName: ActionParam.PrimitiveType<'string'>;
+
+    readonly moduleSizeBytes?: ActionParam.PrimitiveType<'integer'> | null;
+
+    readonly moduleType: ActionParam.PrimitiveType<'string'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace deployEdgeModule {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Deploys a WASM edge module to the Watashi runtime and marks it as active.
+     * Deploys a validated edge module onto a target Watashi host process, verifying digest integrity and egress policy.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: deployEdgeModule.Params,
@@ -132,29 +156,32 @@ export namespace deployEdgeModule {
 }
 
 /**
- * Deploys a WASM edge module to the Watashi runtime and marks it as active.
+ * Deploys a validated edge module onto a target Watashi host process, verifying digest integrity and egress policy.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"timestamp">} [deployedAt]
+ * @param {ActionParam.PrimitiveType<"boolean">} [deployed]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
- * @param {ActionParam.PrimitiveType<"string">} entryPoint
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
- * @param {ActionParam.PrimitiveType<"string">} kotodamaVersion
+ * @param {ActionParam.PrimitiveType<"string">} moduleDigest
  * @param {ActionParam.PrimitiveType<"string">} moduleName
+ * @param {ActionParam.PrimitiveType<"integer">} [moduleSizeBytes]
+ * @param {ActionParam.PrimitiveType<"string">} moduleType
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface deployEdgeModule extends ActionDefinition<deployEdgeModule.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'deployEdgeModule';
-    description: 'Deploys a WASM edge module to the Watashi runtime and marks it as active.';
+    description: 'Deploys a validated edge module onto a target Watashi host process, verifying digest integrity and egress policy.';
     displayName: 'Deploy Edge Module';
     modifiedEntities: {
       EdgeModule: {

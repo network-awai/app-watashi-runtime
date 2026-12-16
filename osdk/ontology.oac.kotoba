@@ -6,111 +6,131 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "network-awai/app-watashi-runtime")
   (:iri-base "https://itonami.cloud/ns/watashi-runtime#")
-
-  (class :watashi-runtime/WatashiHostProcess
-    (:extends [:kotoba/Resource])
-    (:implements [:watashi-runtime/DomainGovernedArtifact])
-    (:primary-key :watashi-runtime/entityId)
-    (:required [:watashi-runtime/entityId :watashi-runtime/processId :watashi-runtime/hostVersion :watashi-runtime/isRunning :watashi-runtime/startedAt :watashi-runtime/platform])
-    (:invariant "A WatashiHostProcess must have at least one EdgeModule deployed before it can accept EdgeConnections.")
-    (:meaning "governor"))
-
-  (class :watashi-runtime/EdgeModule
-    (:extends [:kotoba/Resource])
-    (:implements [:watashi-runtime/DomainGovernedArtifact])
-    (:primary-key :watashi-runtime/entityId)
-    (:required [:watashi-runtime/entityId :watashi-runtime/moduleName :watashi-runtime/kotodamaVersion :watashi-runtime/entryPoint :watashi-runtime/isActive :watashi-runtime/deployedAt])
-    (:invariant "A DeploymentArtifact must be linked to exactly one ReleasePipeline that produced it, ensuring full build provenance.")
-    (:meaning "governor"))
-
-  (class :watashi-runtime/NetworkDiscoveryRecord
-    (:extends [:kotoba/Resource])
-    (:implements [:watashi-runtime/DomainGovernedArtifact])
-    (:primary-key :watashi-runtime/entityId)
-    (:required [:watashi-runtime/entityId :watashi-runtime/peerAddress :watashi-runtime/discoveryProtocol :watashi-runtime/signalStrength :watashi-runtime/discoveredAt :watashi-runtime/isReachable])
-    (:invariant "A NetworkDiscoveryRecord with isReachable=false must not have any active EdgeConnections referencing it.")
-    (:meaning "validator"))
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :watashi-runtime/DeploymentArtifact
     (:extends [:kotoba/Resource])
-    (:implements [:watashi-runtime/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :watashi-runtime/entityId)
-    (:required [:watashi-runtime/entityId :watashi-runtime/artifactName :watashi-runtime/artifactType :watashi-runtime/buildCommit :watashi-runtime/builtAt :watashi-runtime/isSigned])
-    (:invariant "An EdgeModule's kotodamaVersion must match the version declared in its source kotodama.jsonld manifest.")
-    (:meaning "validator"))
+    (:required [:watashi-runtime/entityId :watashi-runtime/artifactVersion :watashi-runtime/buildDigest :watashi-runtime/buildTimestamp :watashi-runtime/artifactSizeBytes])
+    (:invariant "An artifact may only be promoted when its validationDigest matches the buildDigest and egressPermitted is true.")
+    (:meaning "Governs the transition of deployment artifacts between VALIDATE_ONLY and VALIDATE_AND_EXECUTE modes based on digest integrity and egress pos"))
 
   (class :watashi-runtime/EdgeConnection
     (:extends [:kotoba/Resource])
-    (:implements [:watashi-runtime/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :watashi-runtime/entityId)
-    (:required [:watashi-runtime/entityId :watashi-runtime/connectionProtocol :watashi-runtime/bytesSent :watashi-runtime/bytesReceived :watashi-runtime/latencyMs :watashi-runtime/openedAt])
-    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "An active network connection between the Watashi host and a deployed edge module or remote peer."))
+    (:required [:watashi-runtime/entityId :watashi-runtime/connectionState :watashi-runtime/latencyMs :watashi-runtime/bandwidthKbps :watashi-runtime/lastHeartbeat :watashi-runtime/tlsVersion])
+    (:invariant "EdgeConnection.connectionState must be ESTABLISHED only if the linked NetworkDiscoveryRecord.trusted is true.")
+    (:meaning "Enforces that no edge connection may be established to a discovery record that has not been explicitly trusted."))
+
+  (class :watashi-runtime/EdgeModule
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :watashi-runtime/entityId)
+    (:required [:watashi-runtime/entityId :watashi-runtime/moduleName :watashi-runtime/moduleType :watashi-runtime/moduleDigest :watashi-runtime/deployed :watashi-runtime/moduleSizeBytes])
+    (:invariant "EdgeModule.deployed may only be set to true when the linked WatashiHostProcess.healthy is true.")
+    (:meaning "Ensures that edge modules are only deployed to host processes running a compatible host version and passing health checks."))
+
+  (class :watashi-runtime/NetworkDiscoveryRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :watashi-runtime/entityId)
+    (:required [:watashi-runtime/entityId :watashi-runtime/peerHostname :watashi-runtime/peerPort :watashi-runtime/discoveryMethod :watashi-runtime/discoveryTimestamp :watashi-runtime/trusted])
+    (:invariant "ReleasePipeline.pipelineStage must follow the ordering BUILD < VALIDATE < PROMOTE < DEPLOY and may never decrease.")
+    (:meaning "Guarantees that release pipeline stages progress forward and never regress to a prior stage."))
 
   (class :watashi-runtime/ReleasePipeline
     (:extends [:kotoba/Resource])
-    (:implements [:watashi-runtime/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :watashi-runtime/entityId)
-    (:required [:watashi-runtime/entityId :watashi-runtime/workflowName :watashi-runtime/runNumber :watashi-runtime/triggerBranch :watashi-runtime/startedAt :watashi-runtime/isSuccessful])
-    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A GitHub Actions release workflow run that produces and publishes deployment artifacts."))
+    (:required [:watashi-runtime/entityId :watashi-runtime/pipelineStage :watashi-runtime/pipelineStatus :watashi-runtime/startedAt :watashi-runtime/completedAt :watashi-runtime/retryCount])
+    (:invariant "WatashiHostProcess.startedAt must be immutable after creation and healthy must be false if processId is null.")
+    (:meaning "Protects the integrity of host process records by preventing modification of startedAt and ensuring healthy status reflects actual process s"))
 
-  (relation :watashi-runtime/hostedEdgeModules
+  (class :watashi-runtime/WatashiHostProcess
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :watashi-runtime/entityId)
+    (:required [:watashi-runtime/entityId :watashi-runtime/processId :watashi-runtime/hostVersion :watashi-runtime/cpuUsagePercent :watashi-runtime/memoryResidentKb :watashi-runtime/startedAt :watashi-runtime/healthy])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A running Watashi native host process instance on a target machine."))
+
+  (relation :watashi-runtime/hostProcessCarriesModule
     (:from :watashi-runtime/WatashiHostProcess)
     (:to :watashi-runtime/EdgeModule)
     (:foreign-key :watashi-runtime/entityId))
 
-  (relation :watashi-runtime/discoveredPeers
-    (:from :watashi-runtime/WatashiHostProcess)
+  (relation :watashi-runtime/edgeConnectionLinksPeer
+    (:from :watashi-runtime/EdgeConnection)
     (:to :watashi-runtime/NetworkDiscoveryRecord)
     (:foreign-key :watashi-runtime/entityId))
 
-  (relation :watashi-runtime/activeConnections
-    (:from :watashi-runtime/EdgeModule)
-    (:to :watashi-runtime/EdgeConnection)
-    (:foreign-key :watashi-runtime/entityId))
-
-  (relation :watashi-runtime/producedArtifacts
+  (relation :watashi-runtime/releasePipelinePromotesArtifact
     (:from :watashi-runtime/ReleasePipeline)
     (:to :watashi-runtime/DeploymentArtifact)
     (:foreign-key :watashi-runtime/entityId))
 
-  (relation :watashi-runtime/deployedToHost
+  (relation :watashi-runtime/deploymentArtifactContainsModule
     (:from :watashi-runtime/DeploymentArtifact)
-    (:to :watashi-runtime/WatashiHostProcess)
+    (:to :watashi-runtime/EdgeModule)
     (:foreign-key :watashi-runtime/entityId))
 
-  (action :watashi-runtime/start-host-process
-    (:target :watashi-runtime/WatashiHostProcess)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Launches a new Watashi host process instance and records its startup metadata."))
+  (relation :watashi-runtime/networkDiscoveryRecordEstablishesConnection
+    (:from :watashi-runtime/NetworkDiscoveryRecord)
+    (:to :watashi-runtime/EdgeConnection)
+    (:foreign-key :watashi-runtime/entityId))
 
-  (action :watashi-runtime/deploy-edge-module
-    (:target :watashi-runtime/EdgeModule)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Deploys a WASM edge module to the Watashi runtime and marks it as active."))
+  (cross-relation :watashi-runtime/watashiRuntimeToRepositoryAnchor
+    (:from :watashi-runtime/DeploymentArtifact)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :watashi-runtime/repositoryAnchorId))
+
+  (cross-relation :watashi-runtime/watashiRuntimeToCanonicalParent
+    (:from :watashi-runtime/DeploymentArtifact)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :watashi-runtime/canonicalTargetId))
 
   (action :watashi-runtime/register-discovery-peer
     (:target :watashi-runtime/NetworkDiscoveryRecord)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Registers a newly discovered network peer with its protocol and signal metadata."))
+    (:meaning "Registers a new peer node into the discovery record set, validating hostname format and port range before admission."))
+
+  (action :watashi-runtime/deploy-edge-module
+    (:target :watashi-runtime/EdgeModule)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Deploys a validated edge module onto a target Watashi host process, verifying digest integrity and egress policy."))
 
   (action :watashi-runtime/promote-release-artifact
     (:target :watashi-runtime/DeploymentArtifact)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Promotes a built artifact to a target environment and updates its signed status."))
+    (:meaning "Promotes a deployment artifact from VALIDATE_ONLY to VALIDATE_AND_EXECUTE, advancing the release pipeline stage."))
+
+  (action :watashi-runtime/start-host-process
+    (:target :watashi-runtime/WatashiHostProcess)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Launches a new Watashi native host process instance with the specified configuration and records the process lifecycle."))
 
   (action :watashi-runtime/close-edge-connection
     (:target :watashi-runtime/EdgeConnection)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Gracefully terminates an active edge connection and records final metrics."))
+    (:meaning "Gracefully terminates an active edge connection, updating state to CLOSED and recording the teardown timestamp."))
 
 )

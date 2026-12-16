@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,146 +34,117 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for network-awai/app-watashi-runtime under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
-
-export const objWatashiHostProcess = defineObject({
-  apiName: "WatashiHostProcess",
-  displayName: "Watashi Host Process",
-  pluralDisplayName: "Watashi Host Processes",
-  description: "A running instance of the native Watashi host binary that orchestrates edge discovery, networking, and UI rendering.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    processId: int(),
-    hostVersion: str(),
-    isRunning: bool(),
-    startedAt: ts(),
-    platform: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objEdgeModule = defineObject({
-  apiName: "EdgeModule",
-  displayName: "Edge Module",
-  pluralDisplayName: "Edge Modules",
-  description: "A WASM-based edge module (etzhayyim) deployed to the Watashi runtime for actor-side computation.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    moduleName: str(),
-    kotodamaVersion: str(),
-    entryPoint: str(),
-    isActive: bool(),
-    deployedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objNetworkDiscoveryRecord = defineObject({
-  apiName: "NetworkDiscoveryRecord",
-  displayName: "Network Discovery Record",
-  pluralDisplayName: "Network Discovery Records",
-  description: "A record of peer discovery events on the local network managed by the watashi-host discovery subsystem.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    peerAddress: str(),
-    discoveryProtocol: str(),
-    signalStrength: dbl(),
-    discoveredAt: ts(),
-    isReachable: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
 
 export const objDeploymentArtifact = defineObject({
   apiName: "DeploymentArtifact",
   displayName: "Deployment Artifact",
   pluralDisplayName: "Deployment Artifacts",
-  description: "A build artifact produced by the release workflow for distribution to target environments.",
+  description: "A versioned, signed build artifact eligible for promotion through the release pipeline to edge hosts.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    artifactName: str(),
-    artifactType: str(),
-    buildCommit: str(),
-    builtAt: ts(),
-    isSigned: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    artifactVersion: str(),
+    buildDigest: str(),
+    buildTimestamp: ts(),
+    artifactSizeBytes: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -180,21 +154,78 @@ export const objEdgeConnection = defineObject({
   apiName: "EdgeConnection",
   displayName: "Edge Connection",
   pluralDisplayName: "Edge Connections",
-  description: "An active network connection between the Watashi host and a deployed edge module or remote peer.",
+  description: "A network connection record between a Watashi host and a remote peer node in the mesh.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    connectionProtocol: str(),
-    bytesSent: int(),
-    bytesReceived: int(),
+    connectionState: str(),
     latencyMs: dbl(),
-    openedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    bandwidthKbps: dbl(),
+    lastHeartbeat: ts(),
+    tlsVersion: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objEdgeModule = defineObject({
+  apiName: "EdgeModule",
+  displayName: "Edge Module",
+  pluralDisplayName: "Edge Modules",
+  description: "A deployable WASM or native module that extends Watashi host capabilities at the edge.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    moduleName: str(),
+    moduleType: str(),
+    moduleDigest: str(),
+    deployed: bool(),
+    moduleSizeBytes: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objNetworkDiscoveryRecord = defineObject({
+  apiName: "NetworkDiscoveryRecord",
+  displayName: "Network Discovery Record",
+  pluralDisplayName: "Network Discovery Records",
+  description: "A record of a peer discovered on the local or WAN network during mDNS or manual registration.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    peerHostname: str(),
+    peerPort: int(),
+    discoveryMethod: str(),
+    discoveryTimestamp: ts(),
+    trusted: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -204,28 +235,59 @@ export const objReleasePipeline = defineObject({
   apiName: "ReleasePipeline",
   displayName: "Release Pipeline",
   pluralDisplayName: "Release Pipelines",
-  description: "A GitHub Actions release workflow run that produces and publishes deployment artifacts.",
+  description: "A CI/CD pipeline record tracking artifact promotion stages from build through deployment.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    workflowName: str(),
-    runNumber: int(),
-    triggerBranch: str(),
+    pipelineStage: str(),
+    pipelineStatus: str(),
     startedAt: ts(),
-    isSuccessful: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    completedAt: ts(),
+    retryCount: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkHostedEdgeModules = defineLink({
-  apiName: "hostedEdgeModules",
+export const objWatashiHostProcess = defineObject({
+  apiName: "WatashiHostProcess",
+  displayName: "Watashi Host Process",
+  pluralDisplayName: "Watashi Host Processes",
+  description: "A running Watashi native host process instance on a target machine.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    processId: int(),
+    hostVersion: str(),
+    cpuUsagePercent: dbl(),
+    memoryResidentKb: int(),
+    startedAt: ts(),
+    healthy: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const linkHostProcessCarriesModule = defineLink({
+  apiName: "hostProcessCarriesModule",
   one: {
     object: objWatashiHostProcess,
     metadata: {
@@ -238,50 +300,18 @@ export const linkHostedEdgeModules = defineLink({
   toMany: {
     object: objEdgeModule,
     metadata: {
-      apiName: "edgeModules",
-      displayName: "edgeModules",
-      pluralDisplayName: "edgeModules",
+      apiName: "deployedModules",
+      displayName: "deployedModules",
+      pluralDisplayName: "deployedModules",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkDiscoveredPeers = defineLink({
-  apiName: "discoveredPeers",
+export const linkEdgeConnectionLinksPeer = defineLink({
+  apiName: "edgeConnectionLinksPeer",
   one: {
-    object: objWatashiHostProcess,
-    metadata: {
-      apiName: "hostProcessesViaDiscoveredPeers",
-      displayName: "hostProcessesViaDiscoveredPeers",
-      pluralDisplayName: "hostProcessesViaDiscoveredPeers",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objNetworkDiscoveryRecord,
-    metadata: {
-      apiName: "discoveryRecords",
-      displayName: "discoveryRecords",
-      pluralDisplayName: "discoveryRecords",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkActiveConnections = defineLink({
-  apiName: "activeConnections",
-  one: {
-    object: objEdgeModule,
-    metadata: {
-      apiName: "edgeModules",
-      displayName: "edgeModules",
-      pluralDisplayName: "edgeModules",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
     object: objEdgeConnection,
     metadata: {
       apiName: "connections",
@@ -290,21 +320,44 @@ export const linkActiveConnections = defineLink({
       visibility: "NORMAL",
     },
   },
+  toMany: {
+    object: objNetworkDiscoveryRecord,
+    metadata: {
+      apiName: "discoveryRecord",
+      displayName: "discoveryRecord",
+      pluralDisplayName: "discoveryRecord",
+      visibility: "NORMAL",
+    },
+  },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkProducedArtifacts = defineLink({
-  apiName: "producedArtifacts",
+export const linkReleasePipelinePromotesArtifact = defineLink({
+  apiName: "releasePipelinePromotesArtifact",
   one: {
     object: objReleasePipeline,
     metadata: {
-      apiName: "releasePipelines",
-      displayName: "releasePipelines",
-      pluralDisplayName: "releasePipelines",
+      apiName: "pipelines",
+      displayName: "pipelines",
+      pluralDisplayName: "pipelines",
       visibility: "NORMAL",
     },
   },
   toMany: {
+    object: objDeploymentArtifact,
+    metadata: {
+      apiName: "promotedArtifacts",
+      displayName: "promotedArtifacts",
+      pluralDisplayName: "promotedArtifacts",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkDeploymentArtifactContainsModule = defineLink({
+  apiName: "deploymentArtifactContainsModule",
+  one: {
     object: objDeploymentArtifact,
     metadata: {
       apiName: "artifacts",
@@ -313,43 +366,98 @@ export const linkProducedArtifacts = defineLink({
       visibility: "NORMAL",
     },
   },
+  toMany: {
+    object: objEdgeModule,
+    metadata: {
+      apiName: "bundledModules",
+      displayName: "bundledModules",
+      pluralDisplayName: "bundledModules",
+      visibility: "NORMAL",
+    },
+  },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkDeployedToHost = defineLink({
-  apiName: "deployedToHost",
+export const linkNetworkDiscoveryRecordEstablishesConnection = defineLink({
+  apiName: "networkDiscoveryRecordEstablishesConnection",
   one: {
-    object: objDeploymentArtifact,
+    object: objNetworkDiscoveryRecord,
     metadata: {
-      apiName: "deploymentArtifacts",
-      displayName: "deploymentArtifacts",
-      pluralDisplayName: "deploymentArtifacts",
+      apiName: "discoveryRecords",
+      displayName: "discoveryRecords",
+      pluralDisplayName: "discoveryRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objWatashiHostProcess,
+    object: objEdgeConnection,
     metadata: {
-      apiName: "hostProcesses",
-      displayName: "hostProcesses",
-      pluralDisplayName: "hostProcesses",
+      apiName: "establishedConnections",
+      displayName: "establishedConnections",
+      pluralDisplayName: "establishedConnections",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const actionStartHostProcess = defineCreateObjectAction({
-  objectType: objWatashiHostProcess,
-  apiName: "start-host-process",
-  displayName: "Start Host Process",
-  description: "Launches a new Watashi host process instance and records its startup metadata.",
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "watashiRuntimeToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "watashiRuntimeGovernedRecords",
+      displayName: "watashiRuntimeGovernedRecords",
+      pluralDisplayName: "watashiRuntimeGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objDeploymentArtifact,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "watashiRuntimeToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "watashiRuntimeDomainItems",
+      displayName: "watashiRuntimeDomainItems",
+      pluralDisplayName: "watashiRuntimeDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objDeploymentArtifact,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
+export const actionRegisterDiscoveryPeer = defineCreateObjectAction({
+  objectType: objNetworkDiscoveryRecord,
+  apiName: "register-discovery-peer",
+  displayName: "Register Discovery Peer",
+  description: "Registers a new peer node into the discovery record set, validating hostname format and port range before admission.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    processId: reqInt(),
-    hostVersion: reqStr(),
-    isRunning: reqBool(),
+    peerHostname: reqStr(),
+    peerPort: reqInt(),
+    discoveryMethod: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -362,32 +470,13 @@ export const actionDeployEdgeModule = defineCreateObjectAction({
   objectType: objEdgeModule,
   apiName: "deploy-edge-module",
   displayName: "Deploy Edge Module",
-  description: "Deploys a WASM edge module to the Watashi runtime and marks it as active.",
+  description: "Deploys a validated edge module onto a target Watashi host process, verifying digest integrity and egress policy.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     moduleName: reqStr(),
-    kotodamaVersion: reqStr(),
-    entryPoint: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionRegisterDiscoveryPeer = defineCreateObjectAction({
-  objectType: objNetworkDiscoveryRecord,
-  apiName: "register-discovery-peer",
-  displayName: "Register Discovery Peer",
-  description: "Registers a newly discovered network peer with its protocol and signal metadata.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    peerAddress: reqStr(),
-    discoveryProtocol: reqStr(),
-    signalStrength: reqDbl(),
+    moduleType: reqStr(),
+    moduleDigest: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -400,13 +489,32 @@ export const actionPromoteReleaseArtifact = defineCreateObjectAction({
   objectType: objDeploymentArtifact,
   apiName: "promote-release-artifact",
   displayName: "Promote Release Artifact",
-  description: "Promotes a built artifact to a target environment and updates its signed status.",
+  description: "Promotes a deployment artifact from VALIDATE_ONLY to VALIDATE_AND_EXECUTE, advancing the release pipeline stage.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    artifactName: reqStr(),
-    artifactType: reqStr(),
-    buildCommit: reqStr(),
+    artifactVersion: reqStr(),
+    buildDigest: reqStr(),
+    buildTimestamp: reqTs(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionStartHostProcess = defineCreateObjectAction({
+  objectType: objWatashiHostProcess,
+  apiName: "start-host-process",
+  displayName: "Start Host Process",
+  description: "Launches a new Watashi native host process instance with the specified configuration and records the process lifecycle.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    processId: reqInt(),
+    hostVersion: reqStr(),
+    cpuUsagePercent: reqDbl(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -419,13 +527,13 @@ export const actionCloseEdgeConnection = defineCreateObjectAction({
   objectType: objEdgeConnection,
   apiName: "close-edge-connection",
   displayName: "Close Edge Connection",
-  description: "Gracefully terminates an active edge connection and records final metrics.",
+  description: "Gracefully terminates an active edge connection, updating state to CLOSED and recording the teardown timestamp.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    connectionProtocol: reqStr(),
-    bytesSent: reqInt(),
-    bytesReceived: reqInt(),
+    connectionState: reqStr(),
+    latencyMs: reqDbl(),
+    bandwidthKbps: reqDbl(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

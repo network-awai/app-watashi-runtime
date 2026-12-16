@@ -17,24 +17,39 @@ import type {
 
 export namespace ReleasePipeline {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'completedAt'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isSuccessful'
-    | 'runNumber'
+    | 'ontologyVerificationState'
+    | 'pipelineStage'
+    | 'pipelineStatus'
+    | 'repositoryAnchorId'
+    | 'retryCount'
     | 'startedAt'
-    | 'triggerBranch'
     | 'updatedAt'
-    | 'validationDigest'
-    | 'workflowName';
+    | 'validationDigest';
 
   export interface Links {
-    readonly releasePipelines: DeploymentArtifact.ObjectSet;
+    readonly pipelines: DeploymentArtifact.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CompletedAt'
+     */
+    readonly completedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -68,27 +83,39 @@ export namespace ReleasePipeline {
     /**
      *   property status: active
      *
-     *   display name: 'IsSuccessful'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isSuccessful: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RunNumber'
+     *   display name: 'PipelineStage'
      */
-    readonly runNumber: $PropType['integer'] | undefined;
+    readonly pipelineStage: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'PipelineStatus'
+     */
+    readonly pipelineStatus: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RetryCount'
+     */
+    readonly retryCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'StartedAt'
      */
     readonly startedAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'TriggerBranch'
-     */
-    readonly triggerBranch: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -101,12 +128,6 @@ export namespace ReleasePipeline {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'WorkflowName'
-     */
-    readonly workflowName: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -137,7 +158,7 @@ export interface ReleasePipeline extends $ObjectTypeDefinition {
     strictProps: ReleasePipeline.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ReleasePipeline';
-    description: 'A GitHub Actions release workflow run that produces and publishes deployment artifacts.';
+    description: 'A CI/CD pipeline record tracking artifact promotion stages from build through deployment.';
     displayName: 'Release Pipeline';
     icon: {
       type: 'blueprint';
@@ -146,18 +167,30 @@ export interface ReleasePipeline extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      releasePipelines: $ObjectMetadata.Link<DeploymentArtifact, true>;
+      pipelines: $ObjectMetadata.Link<DeploymentArtifact, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CompletedAt'
+       */
+      completedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -191,27 +224,39 @@ export interface ReleasePipeline extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsSuccessful'
+       *   display name: 'OntologyVerificationState'
        */
-      isSuccessful: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RunNumber'
+       *   display name: 'PipelineStage'
        */
-      runNumber: $PropertyDef<'integer', 'nullable', 'single'>;
+      pipelineStage: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PipelineStatus'
+       */
+      pipelineStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RetryCount'
+       */
+      retryCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'StartedAt'
        */
       startedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'TriggerBranch'
-       */
-      triggerBranch: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -224,12 +269,6 @@ export interface ReleasePipeline extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'WorkflowName'
-       */
-      workflowName: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.ReleasePipeline';
     status: 'ACTIVE';

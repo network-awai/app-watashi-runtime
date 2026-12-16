@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { WatashiHostProcess } from './WatashiHostProcess.js';
+import type { EdgeConnection } from './EdgeConnection.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,24 +17,34 @@ import type {
 
 export namespace NetworkDiscoveryRecord {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'discoveredAt'
-    | 'discoveryProtocol'
+    | 'discoveryMethod'
+    | 'discoveryTimestamp'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isReachable'
-    | 'peerAddress'
-    | 'signalStrength'
+    | 'ontologyVerificationState'
+    | 'peerHostname'
+    | 'peerPort'
+    | 'repositoryAnchorId'
+    | 'trusted'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly discoveryRecords: $SingleLinkAccessor<WatashiHostProcess>;
+    readonly discoveryRecord: $SingleLinkAccessor<EdgeConnection>;
+    readonly discoveryRecords: EdgeConnection.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -44,15 +54,15 @@ export namespace NetworkDiscoveryRecord {
     /**
      *   property status: active
      *
-     *   display name: 'DiscoveredAt'
+     *   display name: 'DiscoveryMethod'
      */
-    readonly discoveredAt: $PropType['timestamp'] | undefined;
+    readonly discoveryMethod: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'DiscoveryProtocol'
+     *   display name: 'DiscoveryTimestamp'
      */
-    readonly discoveryProtocol: $PropType['string'] | undefined;
+    readonly discoveryTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -80,21 +90,33 @@ export namespace NetworkDiscoveryRecord {
     /**
      *   property status: active
      *
-     *   display name: 'IsReachable'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isReachable: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PeerAddress'
+     *   display name: 'PeerHostname'
      */
-    readonly peerAddress: $PropType['string'] | undefined;
+    readonly peerHostname: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SignalStrength'
+     *   display name: 'PeerPort'
      */
-    readonly signalStrength: $PropType['double'] | undefined;
+    readonly peerPort: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Trusted'
+     */
+    readonly trusted: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +159,7 @@ export interface NetworkDiscoveryRecord extends $ObjectTypeDefinition {
     strictProps: NetworkDiscoveryRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'NetworkDiscoveryRecord';
-    description: 'A record of peer discovery events on the local network managed by the watashi-host discovery subsystem.';
+    description: 'A record of a peer discovered on the local or WAN network during mDNS or manual registration.';
     displayName: 'Network Discovery Record';
     icon: {
       type: 'blueprint';
@@ -146,18 +168,25 @@ export interface NetworkDiscoveryRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      discoveryRecords: $ObjectMetadata.Link<WatashiHostProcess, false>;
+      discoveryRecord: $ObjectMetadata.Link<EdgeConnection, false>;
+      discoveryRecords: $ObjectMetadata.Link<EdgeConnection, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -167,15 +196,15 @@ export interface NetworkDiscoveryRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DiscoveredAt'
+       *   display name: 'DiscoveryMethod'
        */
-      discoveredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      discoveryMethod: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DiscoveryProtocol'
+       *   display name: 'DiscoveryTimestamp'
        */
-      discoveryProtocol: $PropertyDef<'string', 'nullable', 'single'>;
+      discoveryTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,21 +232,33 @@ export interface NetworkDiscoveryRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsReachable'
+       *   display name: 'OntologyVerificationState'
        */
-      isReachable: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PeerAddress'
+       *   display name: 'PeerHostname'
        */
-      peerAddress: $PropertyDef<'string', 'nullable', 'single'>;
+      peerHostname: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SignalStrength'
+       *   display name: 'PeerPort'
        */
-      signalStrength: $PropertyDef<'double', 'nullable', 'single'>;
+      peerPort: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Trusted'
+       */
+      trusted: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
